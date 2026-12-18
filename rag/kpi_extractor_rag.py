@@ -1,8 +1,9 @@
 import os
 from types import SimpleNamespace
+from typing import Any
 
 from dotenv import load_dotenv
-from pydantic import BaseModel, field_validator, Field
+from pydantic import BaseModel, Field, field_validator
 
 from llm.azure_openai import get_structured_completion
 from vectorstore.azure_ai_search import AzureAISearchVectorStore
@@ -11,14 +12,32 @@ load_dotenv()
 
 
 class FinancialMetrics(BaseModel):
-    revenue: str | int | None = Field(None, alias="Revenue")
-    net_income: str | int | None = Field(None, alias="Net Income")
-    operating_income: str | int | None = Field(None, alias="Operating Income")
-    cash_flow: str | int | None = Field(None, alias="Cash Flow from Operating Activities")
-    total_assets: str | int | None = Field(None, alias="Total Assets")
-    total_liabilities: str | int | None = Field(None, alias="Total Liabilities")
+    revenue: str | int | float | None = Field(None, alias="Revenue")
+    net_income: str | int | float | None = Field(None, alias="Net Income")
+    operating_income: str | int | float | None = Field(None, alias="Operating Income")
+    cash_flow: str | int | float | None = Field(None, alias="Cash Flow from Operating Activities")
+    total_assets: str | int | float | None = Field(None, alias="Total Assets")
+    total_liabilities: str | int | float | None = Field(None, alias="Total Liabilities")
     risk_factors: str | list | None = Field(None, alias="Top Risk Factors")
     growth_drivers: str | list | None = Field(None, alias="Top Growth Drivers")
+
+    @field_validator(
+        "revenue",
+        "net_income",
+        "operating_income",
+        "cash_flow",
+        "total_assets",
+        "total_liabilities",
+        mode="before",
+    )
+    @classmethod
+    def flatten_dict_value(cls, v: Any):
+        if isinstance(v, dict):
+            for key in ("TotalNetSales", "TotalRevenue", "Total", "total"):
+                if key in v:
+                    return v[key]
+            return next(iter(v.values()), str(v))
+        return v
 
 
 class Retriever:
@@ -134,6 +153,7 @@ Instructions:
 - Use only the provided context.
 - Return null if unavailable.
 - Financial values must match the report exactly.
+- Return every numeric KPI (Revenue, Net Income, Operating Income, Cash Flow from Operating Activities, Total Assets, Total Liabilities) as a single scalar value (string or number), never as a nested JSON object.
 - Risk factors should be concise.
 - Growth drivers should be concise.
 - Return valid JSON only.
@@ -195,7 +215,6 @@ def main() -> None:
         print(value)
         print("-" * 80)
 
-
     from database.save_metrics import save_metrics
 
     save_metrics(
@@ -203,6 +222,7 @@ def main() -> None:
         year=year,
         metrics=results
     )
+
 
 if __name__ == "__main__":
     main()

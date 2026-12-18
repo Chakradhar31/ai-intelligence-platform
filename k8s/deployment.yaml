@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: invint
-          image: invintacr2026.azurecr.io/invint:v1
+          image: invintacr2026.azurecr.io/invint:02e49710d34100fe5cc31f5e5390103bef573966
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
@@ -25,20 +25,8 @@ spec:
                 name: invint-secrets
           resources:
             requests:
-              cpu: "100m"
-              memory: "256Mi"
-            limits:
-              cpu: "500m"
+              cpu: "250m"
               memory: "512Mi"
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 8000
-            initialDelaySeconds: 10
-            periodSeconds: 10
-          livenessProbe:
-            httpGet:
-              path: /
-              port: 8000
-            initialDelaySeconds: 20
-            periodSeconds: 20
+            limits:
+              cpu: "1000m"
+              memory: "2Gi"

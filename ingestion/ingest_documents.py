@@ -87,10 +87,12 @@ def ingest_directory(input_dir: str) -> None:
     Ingest all PDFs from a directory.
     """
     embeddings = AzureOpenAIEmbeddings(
-        model=os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
+        azure_deployment=os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT"),
         azure_endpoint=os.getenv("AZURE_OPENAI_ENDPOINT"),
         api_key=os.getenv("AZURE_OPENAI_API_KEY"),
-        api_version=os.getenv("AZURE_OPENAI_API_VERSION")
+        api_version=os.getenv("AZURE_OPENAI_EMBEDDING_VERSION", "2024-02-01"),
+        timeout=30,
+        max_retries=2,
     )
 
     vector_store = AzureAISearchVectorStore(

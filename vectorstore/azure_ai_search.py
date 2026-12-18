@@ -31,27 +31,29 @@ class AzureAISearchVectorStore:
         """
         Upload chunks to Azure AI Search.
         """
-        documents = []
+        print(f"Embedding {len(chunks)} chunks for {source_file}...")
+        texts = [chunk.page_content for chunk in chunks]
+        vectors = embeddings.embed_documents(texts)
 
-        for chunk in chunks:
-            vector = embeddings.embed_query(chunk.page_content)
+        documents = [
+            {
+                "id": str(uuid.uuid4()),
+                "company": company,
+                "year": year,
+                "source_file": source_file,
+                "content": chunk.page_content,
+                "content_vector": vector
+            }
+            for chunk, vector in zip(chunks, vectors)
+        ]
 
-            documents.append(
-                {
-                    "id": str(uuid.uuid4()),
-                    "company": company,
-                    "year": year,
-                    "source_file": source_file,
-                    "content": chunk.page_content,
-                    "content_vector": vector
-                }
-            )
-
+        print(f"Uploading {len(documents)} chunks to Azure AI Search...")
         result = self.client.upload_documents(documents)
 
         uploaded = sum(item.succeeded for item in result)
 
         print(f"Uploaded {uploaded}/{len(documents)} chunks.")
+
 
 class Retriever:
     """Simple wrapper around Azure Search client for retrieving relevant chunks.
@@ -92,4 +94,4 @@ class Retriever:
         for result in results:
             content = result.get("content", "")
             documents.append(SimpleNamespace(page_content=content))
-        return documents
+        return documents

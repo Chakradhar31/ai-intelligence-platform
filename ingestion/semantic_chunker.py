@@ -50,16 +50,16 @@ if __name__ == "__main__":
 
     endpoint = os.getenv("AZURE_OPENAI_ENDPOINT")
     api_key = os.getenv("AZURE_OPENAI_API_KEY")
-    api_version = os.getenv("AZURE_OPENAI_API_EMBEDDING_VERSION", "2023-05-15")
+    api_version = os.getenv("AZURE_OPENAI_EMBEDDING_VERSION", "2024-02-01")
     embedding_model = os.getenv("AZURE_OPENAI_EMBEDDING_DEPLOYMENT")
 
-    if not endpoint or not api_key:
+    if not endpoint or not api_key or not embedding_model:
         raise RuntimeError(
-            "Missing Azure OpenAI credentials. Set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY in .env."
+            "Missing Azure OpenAI credentials. Set AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_KEY, and AZURE_OPENAI_EMBEDDING_DEPLOYMENT in .env."
         )
 
     embeddings = AzureOpenAIEmbeddings(
-        model = "text-embedding-ada-002",
+        azure_deployment=embedding_model,
         azure_endpoint=endpoint,
         api_key=api_key,
         api_version=api_version
