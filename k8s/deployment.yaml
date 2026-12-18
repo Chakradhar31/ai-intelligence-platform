@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: invint
-          image: invintacr2026.azurecr.io/invint:02e49710d34100fe5cc31f5e5390103bef573966
+          image: invintacr2026.azurecr.io/invint:15209e1c89fbea44da53f4d46e57feb751f9e816
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
